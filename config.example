@@ -9,3 +9,20 @@ MODEL="haiku"
 # API-equivalent USD per calendar month; critical notification at WARN_AT_PERCENT.
 MONTHLY_BUDGET_USD=1
 WARN_AT_PERCENT=80
+
+# --- Code reviews (usage stored separately in review-usage.jsonl, with its own budget) ---
+# Skill used to review a PR, and its arguments. Placeholders: {fixed_point} {depth} {pr_url} {pr_number} {repo}
+#   built-in alternative: REVIEW_SKILL="code-review"  REVIEW_SKILL_ARGS="{depth} {fixed_point}"
+REVIEW_SKILL="mattpocock-skills:code-review"
+REVIEW_SKILL_ARGS="{fixed_point}"
+REVIEW_DEPTH="standard"          # quick | standard | thorough
+REVIEW_MODEL="sonnet"
+REVIEW_MAX_USD=2                 # hard cap per review
+REVIEW_MONTHLY_BUDGET_USD=15     # separate from MONTHLY_BUDGET_USD (PR checks)
+
+# Daily run: auto-review PRs opened by humans (never bots; Renovate PRs are never reviewed at all)
+AUTO_REVIEW=true
+AUTO_REVIEW_MAX_PER_RUN=3
+AUTO_REVIEW_MAX_AGE_DAYS=14      # only PRs updated within this many days
+AUTO_REVIEW_SKIP_DRAFTS=true
+FOLLOWUP=true                    # answer replies to the agent's review comments

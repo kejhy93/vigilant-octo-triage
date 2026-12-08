@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "findings"],
+  "properties": {
+    "summary": { "type": "string", "description": "2-6 sentence overall assessment in markdown" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis", "severity", "path", "line", "body"],
+        "properties": {
+          "axis": { "type": "string", "description": "e.g. Standards, Spec, Correctness, Security" },
+          "severity": { "type": "string", "enum": ["blocking", "major", "minor", "nit"] },
+          "path": { "type": "string", "description": "repo-relative file path from the diff" },
+          "line": { "type": "integer", "description": "line number in the NEW version of the file, inside a changed hunk; 0 if not tied to a line" },
+          "body": { "type": "string", "description": "the review comment in markdown: what is wrong, why it matters, a concrete fix" }
+        }
+      }
+    }
+  }
+}

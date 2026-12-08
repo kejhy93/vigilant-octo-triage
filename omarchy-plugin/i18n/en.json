@@ -13,14 +13,32 @@
   "why.ci": "CI failing",
   "why.conflict": "merge conflict",
   "why.changes": "changes requested",
-  "daysAgo": { "one": "%1 day ago", "other": "%1 days ago" },
-  "usage": "Claude usage this month",
+  "daysAgo": {
+    "one": "%1 day ago",
+    "other": "%1 days ago"
+  },
   "ofBudget": "of %1 budget (%2%)",
-  "calls": { "one": "%1 Claude call in %2 runs", "other": "%1 Claude calls in %2 runs" },
-  "allTime": "all time %1",
-  "lastCall": "Last call %1 · %2 · %3",
   "error": "Last run failed: %1",
   "runNow": "Run now",
   "running": "Running…",
-  "openReport": "Open report"
+  "openReport": "Open report",
+  "usage": "Claude usage this month",
+  "checks": "Checks",
+  "reviewsShort": "Reviews",
+  "calls": {
+    "one": "%1 call in %2 runs",
+    "other": "%1 calls in %2 runs"
+  },
+  "reviewCounts": "%1 reviews · %2 follow-ups",
+  "last": "last %1 · %2",
+  "reviews": "Code reviews",
+  "awaiting": {
+    "one": "%1 review thread awaits your reply",
+    "other": "%1 review threads await your reply"
+  },
+  "reviewSummary": "%1 reviewable · %2 up to date · %3 Renovate skipped",
+  "threads": {
+    "one": "%1 open thread",
+    "other": "%1 open threads"
+  }
 }

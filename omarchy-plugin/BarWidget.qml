@@ -19,9 +19,13 @@ BarWidget {
 
   readonly property var stats: status && status.stats ? status.stats : ({})
   readonly property var usage: status && status.usage ? status.usage : ({})
+  readonly property var checkUsage: usage.checks || ({})
+  readonly property var reviewUsage: usage.reviews || ({})
+  readonly property var reviews: status && status.reviews ? status.reviews : ({})
   readonly property var attention: status && Array.isArray(status.attention) ? status.attention : []
   readonly property int attentionCount: attention.length
-  readonly property bool overBudget: Number(usage.percent || 0) >= Number(usage.warnAt || 80)
+  readonly property bool overBudget: Number(checkUsage.percent || 0) >= Number(checkUsage.warnAt || 80)
+                                     || Number(reviewUsage.percent || 0) >= Number(reviewUsage.warnAt || 80)
   readonly property bool hasError: !!(status && status.lastError)
   readonly property bool alerting: Number(stats.failingCI || 0) > 0 || overBudget || hasError
 
@@ -250,66 +254,106 @@ BarWidget {
 
       Rectangle { width: parent.width; height: Style.spacing.hairline; color: root.textColor; opacity: 0.12 }
 
-      // Usage
+      // Code reviews
+      Column {
+        visible: !!root.status && !!root.status.reviews
+        width: parent.width
+        spacing: Style.space(4)
+        PlainLabel {
+          text: strings.t("reviews").toUpperCase()
+          color: root.dimColor
+          font.pixelSize: Style.font.caption
+          font.letterSpacing: 1
+        }
+        PlainLabel {
+          width: parent.width
+          wrapMode: Text.Wrap
+          font.pixelSize: Style.font.bodySmall
+          color: Number(root.reviews.awaitingThreads || 0) > 0 ? root.textColor : root.dimColor
+          text: strings.tn("awaiting", Number(root.reviews.awaitingThreads || 0))
+                  .arg(Commons.I18n.formatNumber(Number(root.reviews.awaitingThreads || 0), 0))
+                + "  ·  " + strings.t("reviewSummary")
+                  .arg(Commons.I18n.formatNumber(Number(root.reviews.reviewable || 0), 0))
+                  .arg(Commons.I18n.formatNumber(Number(root.reviews.upToDate || 0), 0))
+                  .arg(Commons.I18n.formatNumber(Number(root.reviews.renovateSkipped || 0), 0))
+        }
+        Repeater {
+          model: Array.isArray(root.reviews.awaitingReply) ? root.reviews.awaitingReply : []
+          delegate: Rectangle {
+            required property var modelData
+            width: column.width
+            height: awaitRow.implicitHeight + Style.space(6)
+            radius: Style.cornerRadius
+            color: awaitHover.hovered && root.safeUrl(modelData.url) ? Qt.alpha(root.textColor, 0.08) : "transparent"
+            Row {
+              id: awaitRow
+              anchors.left: parent.left
+              anchors.leftMargin: Style.space(4)
+              anchors.verticalCenter: parent.verticalCenter
+              width: parent.width - Style.space(8)
+              spacing: Style.space(8)
+              PlainLabel {
+                id: awaitRef
+                text: String(modelData.repo || "").slice(0, 60) + "#" + Number(modelData.number || 0)
+                font.bold: true
+                font.pixelSize: Style.font.bodySmall
+              }
+              PlainLabel {
+                anchors.baseline: awaitRef.baseline
+                width: Math.max(0, parent.width - awaitRef.implicitWidth - Style.space(8))
+                elide: Text.ElideRight
+                color: root.dimColor
+                font.pixelSize: Style.font.caption
+                text: strings.tn("threads", Number(modelData.threads || 0)).arg(Commons.I18n.formatNumber(Number(modelData.threads || 0), 0))
+                      + " · " + String(modelData.title || "")
+              }
+            }
+            HoverHandler { id: awaitHover; cursorShape: root.safeUrl(modelData.url) ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            TapHandler { onTapped: if (root.safeUrl(modelData.url)) { Qt.openUrlExternally(modelData.url); root.close() } }
+          }
+        }
+      }
+
+      Rectangle { width: parent.width; height: Style.spacing.hairline; color: root.textColor; opacity: 0.12 }
+
+      // Usage: PR checks and PR reviews are tracked and budgeted separately
       Column {
         visible: !!root.status
         width: parent.width
-        spacing: Style.space(6)
+        spacing: Style.space(8)
         PlainLabel {
           text: strings.t("usage").toUpperCase()
           color: root.dimColor
           font.pixelSize: Style.font.caption
           font.letterSpacing: 1
         }
-        Row {
-          spacing: Style.space(6)
-          PlainLabel {
-            id: mtdLabel
-            text: root.money(root.usage.monthCost)
-            font.pixelSize: Style.font.display
-            font.bold: true
-            color: root.overBudget ? root.urgentColor : root.textColor
-          }
-          PlainLabel {
-            anchors.baseline: mtdLabel.baseline
-            color: root.dimColor
-            font.pixelSize: Style.font.bodySmall
-            text: strings.t("ofBudget").arg(root.money(root.usage.budget)).arg(Commons.I18n.formatNumber(Number(root.usage.percent || 0), 0))
-          }
-        }
-        Rectangle {
+        UsageRow {
           width: parent.width
-          height: Style.space(6)
-          radius: height / 2
-          color: Qt.alpha(root.textColor, 0.1)
-          Rectangle {
-            height: parent.height
-            radius: parent.radius
-            width: parent.width * Math.min(1, Math.max(0, Number(root.usage.percent || 0) / 100))
-            color: root.overBudget ? root.urgentColor : Commons.Color.accent
-          }
+          title: strings.t("checks")
+          usage: root.checkUsage
+          textColor: root.textColor
+          urgentColor: root.urgentColor
+          budgetText: strings.t("ofBudget").arg(root.money(root.checkUsage.budget)).arg(Commons.I18n.formatNumber(Number(root.checkUsage.percent || 0), 0))
+          detail: strings.tn("calls", Number(root.checkUsage.monthCalls || 0))
+                    .arg(Commons.I18n.formatNumber(Number(root.checkUsage.monthCalls || 0), 0))
+                    .arg(Commons.I18n.formatNumber(Number(root.checkUsage.monthRuns || 0), 0))
+                  + (root.checkUsage.lastCall
+                     ? "  ·  " + strings.t("last").arg(root.when(root.checkUsage.lastCall.ts)).arg(root.money(root.checkUsage.lastCall.cost_usd, 4))
+                     : "")
         }
-        PlainLabel {
+        UsageRow {
           width: parent.width
-          wrapMode: Text.Wrap
-          color: root.dimColor
-          font.pixelSize: Style.font.caption
-          text: strings.tn("calls", Number(root.usage.monthCalls || 0))
-                  .arg(Commons.I18n.formatNumber(Number(root.usage.monthCalls || 0), 0))
-                  .arg(Commons.I18n.formatNumber(Number(root.usage.monthRuns || 0), 0))
-                + "  ·  " + strings.t("allTime").arg(root.money(root.usage.allTimeCost))
-        }
-        PlainLabel {
-          visible: !!root.usage.lastCall
-          width: parent.width
-          elide: Text.ElideRight
-          color: root.dimColor
-          font.pixelSize: Style.font.caption
-          text: root.usage.lastCall
-                ? strings.t("lastCall").arg(root.when(root.usage.lastCall.ts))
-                    .arg(root.money(root.usage.lastCall.cost_usd, 4))
-                    .arg(String(root.usage.lastCall.model || "").replace(/^claude-/, "").slice(0, 40))
-                : ""
+          title: strings.t("reviewsShort")
+          usage: root.reviewUsage
+          textColor: root.textColor
+          urgentColor: root.urgentColor
+          budgetText: strings.t("ofBudget").arg(root.money(root.reviewUsage.budget)).arg(Commons.I18n.formatNumber(Number(root.reviewUsage.percent || 0), 0))
+          detail: strings.t("reviewCounts")
+                    .arg(Commons.I18n.formatNumber(Number(root.reviewUsage.monthReviews || 0), 0))
+                    .arg(Commons.I18n.formatNumber(Number(root.reviewUsage.monthFollowups || 0), 0))
+                  + (root.reviewUsage.lastCall
+                     ? "  ·  " + strings.t("last").arg(root.when(root.reviewUsage.lastCall.ts)).arg(root.money(root.reviewUsage.lastCall.cost_usd, 4))
+                     : "")
         }
       }
 

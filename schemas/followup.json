@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["replies"],
+  "properties": {
+    "replies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["comment_id", "body"],
+        "properties": {
+          "comment_id": { "type": "integer", "description": "id of the comment being answered, copied from the to-answer list" },
+          "body": { "type": "string", "description": "reply in markdown" }
+        }
+      }
+    }
+  }
+}
