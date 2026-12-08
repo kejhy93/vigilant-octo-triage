@@ -2,7 +2,7 @@
 # Installs the PR agent: config, systemd user timer, and (on Omarchy) the bar widget.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN_ID="hejnaluk.pr-agent"
+PLUGIN_ID="vigilant-octo-triage.widget"
 
 for cmd in gh jq claude; do
   command -v "$cmd" >/dev/null || { echo "Missing dependency: $cmd" >&2; exit 1; }

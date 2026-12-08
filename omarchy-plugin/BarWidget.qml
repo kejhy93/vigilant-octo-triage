@@ -7,7 +7,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "hejnaluk.pr-agent"
+  moduleName: "vigilant-octo-triage.widget"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 

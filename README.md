@@ -58,7 +58,7 @@ Costs are what the tokens would cost at API list prices, as reported by `claude 
 
 ## Bar widget
 
-`omarchy-plugin/` is an Omarchy shell plugin (`hejnaluk.pr-agent`). It shows the number of PRs that need attention (failing CI, merge conflicts, changes requested) and turns red on failing CI, a failed run, or usage over the warning threshold. Click it for details (each PR row opens on GitHub), middle-click to run the agent now.
+`omarchy-plugin/` is an Omarchy shell plugin (`vigilant-octo-triage.widget`). It shows the number of PRs that need attention (failing CI, merge conflicts, changes requested) and turns red on failing CI, a failed run, or usage over the warning threshold. Click it for details (each PR row opens on GitHub), middle-click to run the agent now.
 
 The widget only reads `~/pr-agent/status.json` (override with `PR_AGENT_DIR` in the shell's environment). It never calls GitHub or Claude itself, and it renders all text as plain text.
 
