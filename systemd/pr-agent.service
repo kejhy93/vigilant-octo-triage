@@ -1,0 +1,7 @@
+[Unit]
+Description=Summarize open PRs across my GitHub repos
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=@AGENT_DIR@/run.sh

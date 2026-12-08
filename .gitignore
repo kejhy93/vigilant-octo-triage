@@ -1,0 +1,9 @@
+# Local settings and generated data
+config
+reports/
+data.json
+status.json
+status.json.tmp
+usage.jsonl
+.headline
+.last-*

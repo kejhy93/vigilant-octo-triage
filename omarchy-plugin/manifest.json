@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "hejnaluk.pr-agent",
+  "name": "PR Agent",
+  "version": "1.0.0",
+  "author": "hejnaluk",
+  "description": "Open pull requests across your GitHub repos and the PR agent's Claude usage",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "PR Agent",
+    "description": "Open PRs needing attention and PR agent usage vs budget",
+    "category": "Tools",
+    "aliases": ["github", "pull requests", "pr"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

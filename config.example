@@ -1,0 +1,11 @@
+# PR agent settings. Copy to ./config and edit; ./config is sourced by run.sh, status.sh and usage.sh.
+
+# GitHub user whose owned repos are scanned. Empty = the account `gh` is logged in as.
+GITHUB_USER=""
+
+# Claude model alias for the summary (haiku is ~15x cheaper than sonnet).
+MODEL="haiku"
+
+# API-equivalent USD per calendar month; critical notification at WARN_AT_PERCENT.
+MONTHLY_BUDGET_USD=1
+WARN_AT_PERCENT=80
